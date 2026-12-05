@@ -44,7 +44,10 @@ package net.imglib2;
  * @author Stephan Preibisch
  * @author Stephan Saalfeld
  * @author Tobias Pietzsch
+ * @deprecated Extend {@link AbstractLocalizable} and implement
+ *             {@link Cursor} directly.
  */
+@Deprecated
 public abstract class AbstractLocalizingCursor< T > extends AbstractLocalizable implements Cursor< T >
 {
 	/**
