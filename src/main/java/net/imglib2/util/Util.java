@@ -743,6 +743,18 @@ public class Util
 		return out;
 	}
 
+	public static String printCoordinates( final Localizable localizable )
+	{
+		if ( localizable == null || localizable.numDimensions() == 0 )
+			return "(Localizable empty)";
+
+		final StringBuilder coordinates = new StringBuilder( "(" );
+		coordinates.append( localizable.getLongPosition( 0 ) );
+		for ( int d = 1; d < localizable.numDimensions(); ++d )
+			coordinates.append( ", " ).append( localizable.getLongPosition( d ) );
+		return coordinates.append( ')' ).toString();
+	}
+
 	public static String printInterval( final Interval interval )
 	{
 		String out = "(Interval empty)";
