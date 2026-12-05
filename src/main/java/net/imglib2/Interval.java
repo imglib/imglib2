@@ -65,7 +65,8 @@ public interface Interval extends RealInterval, Dimensions
 	 */
 	default boolean isIntervalEmpty()
 	{
-		for ( int d = 0; d < numDimensions(); ++d )
+		final int n = numDimensions();
+		for ( int d = 0; d < n; ++d )
 			if ( max( d ) < min( d ) )
 				return true;
 		return false;
