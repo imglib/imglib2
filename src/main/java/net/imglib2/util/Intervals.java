@@ -678,11 +678,7 @@ public class Intervals
 	 */
 	public static boolean isEmpty( final Interval interval )
 	{
-		final int n = interval.numDimensions();
-		for ( int d = 0; d < n; ++d )
-			if ( interval.min( d ) > interval.max( d ) )
-				return true;
-		return false;
+		return interval.isIntervalEmpty();
 	}
 
 	/**

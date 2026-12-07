@@ -57,6 +57,22 @@ package net.imglib2;
 public interface Interval extends RealInterval, Dimensions
 {
 	/**
+	 * Returns whether the maximum is smaller than the minimum in any dimension.
+	 * Implementations may override this to answer without computing the bounds,
+	 * but the result must agree with the bounds of this interval.
+	 *
+	 * @return whether this interval is empty
+	 */
+	default boolean isIntervalEmpty()
+	{
+		final int n = numDimensions();
+		for ( int d = 0; d < n; ++d )
+			if ( max( d ) < min( d ) )
+				return true;
+		return false;
+	}
+
+	/**
 	 * Get the minimum in dimension d.
 	 *
 	 * @param d
