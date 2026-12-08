@@ -159,8 +159,11 @@ public class Point extends AbstractLocalizable implements Positionable
 	@Override
 	public void setPosition( final Localizable localizable )
 	{
-		for ( int d = 0; d < n; d++ )
-			position[ d ] = localizable.getLongPosition( d );
+		if ( localizable.numDimensions() == n )
+			localizable.localize( position );
+		else
+			for ( int d = 0; d < n; d++ )
+				position[ d ] = localizable.getLongPosition( d );
 	}
 
 	@Override
