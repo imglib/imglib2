@@ -46,6 +46,7 @@ import java.util.function.IntConsumer;
 
 import net.imglib2.img.array.ArrayImg;
 import net.imglib2.img.basictypeaccess.nio.IntBufferAccess;
+import net.imglib2.type.PrimitiveType;
 import net.imglib2.type.numeric.integer.IntType;
 import net.imglib2.util.Fraction;
 import net.imglib2.util.Intervals;
@@ -56,10 +57,10 @@ import org.junit.Test;
  * <p>
  * A {@code Buffer}'s position (and limit) is shared state. Copying through it
  * (as in {@code buffer.position( pos ); buffer.get( array, ... )}) from several
- * threads at once, as a {@code threadSafe()} {@link PrimitiveBlocks} does when
- * several threads copy different blocks of the same buffer-backed image, makes
- * the threads move each other's position: data is read from the wrong place, or
- * the copy throws.
+ * threads at once, as a {@code threadSafe()} {@link PrimitiveBlocks} or {@link
+ * PrimitiveBlockWriter} does when several threads copy different blocks of the
+ * same buffer-backed image, makes the threads move each other's position:
+ * data is read from or written to the wrong place, or the copy throws.
  * <p>
  * The {@code MemCopy} classes are generated from one template, so {@code int}
  * covers all primitive types.
@@ -251,5 +252,20 @@ public class MemCopyBufferConcurrencyTest
 				blocks.copy( min, dest, BLOCK_SIZE );
 				assertArrayEquals( expectedBlock( min ), dest );
 			} );
+	}
+
+	@Test
+	public void primitiveBlockWriterThreadSafe() throws Exception
+	{
+		final PrimitiveType pt = PrimitiveType.INT;
+		for ( int round = 0; round < 20; ++round )
+		{
+			final ArrayImg< IntType, IntBufferAccess > img = bufferImg();
+			final PrimitiveBlockWriter< IntType > writer = PrimitiveBlockWriter.of( img, PrimitiveBlocks.OnFallback.FAIL ).threadSafe();
+			forEachBlockConcurrently( min -> writer.write( min, expectedBlock( min ), BLOCK_SIZE ) );
+			final IntBufferAccess access = img.update( null );
+			for ( int i = 0; i < access.getArrayLength(); ++i )
+				assertEquals( pt + " index " + i, value( i ), access.getValue( i ) );
+		}
 	}
 }
