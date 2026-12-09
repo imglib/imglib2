@@ -417,6 +417,9 @@ public class PrimitiveBlockWriterTest
 		assertSupported( false, false, Views.interval( Views.extendBorder( img ), img ) );
 		assertSupported( false, false, Views.interval( Views.extendMirrorSingle( img ), img ) );
 		assertSupported( false, false, Converters.convert( ( RandomAccessibleInterval< IntType > ) img, ( a, b ) -> b.set( a.get() ), new FloatType() ) );
+		// ... also above a View that cannot be analyzed (ViewNode.analyze leaves the partial node list)
+		assertSupported( false, false, Views.interval( Views.extendBorder( Views.subsample( img, 2 ) ), Views.subsample( img, 2 ) ) );
+		assertSupported( false, false, Converters.convert( ( RandomAccessibleInterval< IntType > ) Views.subsample( img, 2 ), ( a, b ) -> b.set( a.get() ), new FloatType() ) );
 
 		// fall-back only
 		assertSupported( false, true, Views.addDimension( img, 0, 2 ) );

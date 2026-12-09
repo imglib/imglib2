@@ -33,17 +33,23 @@
  */
 package net.imglib2.blocks;
 
+import java.util.List;
 import java.util.function.Supplier;
 import net.imglib2.Interval;
 import net.imglib2.RandomAccessible;
 import net.imglib2.converter.Converter;
 import net.imglib2.converter.read.ConvertedRandomAccessible;
 import net.imglib2.converter.read.ConvertedRandomAccessibleInterval;
+import net.imglib2.img.ImgView;
+import net.imglib2.img.NativeImg;
+import net.imglib2.img.WrappedImg;
 import net.imglib2.outofbounds.OutOfBoundsFactory;
 import net.imglib2.transform.integer.BoundingBox;
 import net.imglib2.transform.integer.MixedTransform;
 import net.imglib2.view.ExtendedRandomAccessibleInterval;
+import net.imglib2.view.IntervalView;
 import net.imglib2.view.MixedTransformView;
+import net.imglib2.view.fluent.RandomAccessibleView;
 
 interface ViewNode
 {
@@ -66,6 +72,103 @@ interface ViewNode
 	default BoundingBox bbox()
 	{
 		return interval() == null ? null : new BoundingBox( interval() );
+	}
+
+	/**
+	 * Deconstruct the View sequence of {@code source} into a list of {@code
+	 * ViewNode}s, which are appended to {@code nodes}. The first element is
+	 * {@code source} itself. The last element is the {@code NativeImg} where
+	 * the View sequence originates.
+	 * <p>
+	 * If a View is encountered that cannot be analyzed, a description is
+	 * appended to {@code errorDescription}, and {@code false} is returned.
+	 * The nodes up to (excluding) that View have been appended to {@code
+	 * nodes} at that point. (This partial list is still useful to callers that
+	 * check for the presence of particular View types.)
+	 *
+	 * @param source
+	 * 		the View to analyze
+	 * @param nodes
+	 * 		{@code ViewNode}s are appended to this list
+	 * @param errorDescription
+	 * 		a description of the problem is appended to this, if a View is
+	 * 		encountered that cannot be analyzed.
+	 *
+	 * @return {@code false}, if during the analysis a View type is encountered that can not be handled.
+	 *         {@code true}, if everything went ok.
+	 */
+	static boolean analyze( RandomAccessible< ? > source, final List< ViewNode > nodes, final StringBuilder errorDescription )
+	{
+		while ( source != null )
+		{
+			// NATIVE_IMG,
+			if ( source instanceof NativeImg )
+			{
+				final NativeImg< ?, ? > view = ( NativeImg< ?, ? > ) source;
+				nodes.add( new DefaultViewNode( ViewNode.ViewType.NATIVE_IMG, view ) );
+				source = null;
+			}
+			// IDENTITY,
+			else if ( source instanceof WrappedImg )
+			{
+				final WrappedImg< ? > view = ( WrappedImg< ? > ) source;
+				nodes.add( new DefaultViewNode( ViewNode.ViewType.IDENTITY, source ) );
+				source = view.getImg();
+			}
+			else if ( source instanceof ImgView )
+			{
+				final ImgView< ? > view = ( ImgView< ? > ) source;
+				nodes.add( new DefaultViewNode( ViewNode.ViewType.IDENTITY, view ) );
+				source = view.getSource();
+			}
+			else if ( source instanceof RandomAccessibleView )
+			{
+				final RandomAccessibleView< ?, ? > view = ( RandomAccessibleView< ?, ? > ) source;
+				nodes.add( new DefaultViewNode( ViewNode.ViewType.IDENTITY, view ) );
+				source = view.delegate();
+			}
+			// INTERVAL,
+			else if ( source instanceof IntervalView )
+			{
+				final IntervalView< ? > view = ( IntervalView< ? > ) source;
+				nodes.add( new DefaultViewNode( ViewNode.ViewType.INTERVAL, view ) );
+				source = view.getSource();
+			}
+			// CONVERTER,
+			else if ( source instanceof ConvertedRandomAccessible )
+			{
+				final ConvertedRandomAccessible< ?, ? > view = ( ConvertedRandomAccessible< ?, ? > ) source;
+				nodes.add( new ConverterViewNode<>( view ) );
+				source = view.getSource();
+			}
+			else if ( source instanceof ConvertedRandomAccessibleInterval )
+			{
+				final ConvertedRandomAccessibleInterval< ?, ? > view = ( ConvertedRandomAccessibleInterval< ?, ? > ) source;
+				nodes.add( new ConverterViewNode<>( view ) );
+				source = view.getSource();
+			}
+			// MIXED_TRANSFORM,
+			else if ( source instanceof MixedTransformView )
+			{
+				final MixedTransformView< ? > view = ( MixedTransformView< ? > ) source;
+				nodes.add( new MixedTransformViewNode( view ) );
+				source = view.getSource();
+			}
+			// EXTENSION
+			else if ( source instanceof ExtendedRandomAccessibleInterval )
+			{
+				ExtendedRandomAccessibleInterval< ?, ? > view = ( ExtendedRandomAccessibleInterval< ?, ? > ) source;
+				nodes.add( new ExtensionViewNode( view ) );
+				source = view.getSource();
+			}
+			// fallback
+			else
+			{
+				errorDescription.append( "Cannot analyze view " + source + " of class " + source.getClass().getSimpleName() );
+				return false;
+			}
+		}
+		return true;
 	}
 
 
