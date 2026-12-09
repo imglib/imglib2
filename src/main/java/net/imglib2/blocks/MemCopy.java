@@ -63,6 +63,16 @@ import net.imglib2.type.PrimitiveType;
  * All combinations are implemented (e.g., {@code byte[]}-to-{@code byte[]},
  * {@code byte[]}-to-{@code ByteBuffer}, {@code ByteBuffer}-to-{@code byte[]},
  * and {@code ByteBuffer}-to-{@code ByteBuffer}).
+ * <p>
+ * <em>Buffer position.</em> Implementations must not change the position or
+ * limit of a {@code Buffer} argument. These are shared state: several threads
+ * may copy different ranges into or out of the same {@code Buffer} at the same
+ * time (e.g., a {@code threadSafe()} {@code PrimitiveBlocks} or {@code
+ * PrimitiveBlockWriter} copying different blocks of the same buffer-backed
+ * image). Use absolute {@code get( index )} / {@code put( index, value )}, or
+ * bulk-copy through a {@code duplicate()}, which has its own position and
+ * limit. (The absolute bulk methods {@code get( index, array, offset, length
+ * )} etc. would avoid the {@code duplicate()}, but require Java 13.)
  *
  * @param <S>
  * 		the source type. Must be a primitive array or buffer type (e.g., {@code double[]} or {@code IntBuffer})
@@ -500,8 +510,10 @@ interface MemCopy< S, T >
 		@Override
 		public void copyForward( final ByteBuffer src, final int srcPos, final byte[] dest, final int destPos, final int length )
 		{
-			src.position( srcPos );
-			src.get( dest, destPos, length );
+			// NB: duplicate(), because position is shared state (see "Buffer position" in the class javadoc)
+			final ByteBuffer s = src.duplicate();
+			s.position( srcPos );
+			s.get( dest, destPos, length );
 		}
 
 		@Override
@@ -580,8 +592,10 @@ interface MemCopy< S, T >
 		@Override
 		public void copyForward( final byte[] src, final int srcPos, final ByteBuffer dest, final int destPos, final int length )
 		{
-			dest.position( destPos );
-			dest.put( src, srcPos, length );
+			// NB: duplicate(), because position is shared state (see "Buffer position" in the class javadoc)
+			final ByteBuffer d = dest.duplicate();
+			d.position( destPos );
+			d.put( src, srcPos, length );
 		}
 
 		@Override
@@ -662,10 +676,13 @@ interface MemCopy< S, T >
 		@Override
 		public void copyForward( final ByteBuffer src, final int srcPos, final ByteBuffer dest, final int destPos, final int length )
 		{
-			src.limit( srcPos + length );
-			src.position( srcPos );
-			dest.position( destPos );
-			dest.put( src );
+			// NB: duplicate(), because position and limit are shared state (see "Buffer position" in the class javadoc)
+			final ByteBuffer s = src.duplicate();
+			s.limit( srcPos + length );
+			s.position( srcPos );
+			final ByteBuffer d = dest.duplicate();
+			d.position( destPos );
+			d.put( s );
 		}
 
 		@Override
@@ -827,8 +844,10 @@ interface MemCopy< S, T >
 		@Override
 		public void copyForward( final CharBuffer src, final int srcPos, final char[] dest, final int destPos, final int length )
 		{
-			src.position( srcPos );
-			src.get( dest, destPos, length );
+			// NB: duplicate(), because position is shared state (see "Buffer position" in the class javadoc)
+			final CharBuffer s = src.duplicate();
+			s.position( srcPos );
+			s.get( dest, destPos, length );
 		}
 
 		@Override
@@ -907,8 +926,10 @@ interface MemCopy< S, T >
 		@Override
 		public void copyForward( final char[] src, final int srcPos, final CharBuffer dest, final int destPos, final int length )
 		{
-			dest.position( destPos );
-			dest.put( src, srcPos, length );
+			// NB: duplicate(), because position is shared state (see "Buffer position" in the class javadoc)
+			final CharBuffer d = dest.duplicate();
+			d.position( destPos );
+			d.put( src, srcPos, length );
 		}
 
 		@Override
@@ -989,10 +1010,13 @@ interface MemCopy< S, T >
 		@Override
 		public void copyForward( final CharBuffer src, final int srcPos, final CharBuffer dest, final int destPos, final int length )
 		{
-			src.limit( srcPos + length );
-			src.position( srcPos );
-			dest.position( destPos );
-			dest.put( src );
+			// NB: duplicate(), because position and limit are shared state (see "Buffer position" in the class javadoc)
+			final CharBuffer s = src.duplicate();
+			s.limit( srcPos + length );
+			s.position( srcPos );
+			final CharBuffer d = dest.duplicate();
+			d.position( destPos );
+			d.put( s );
 		}
 
 		@Override
@@ -1154,8 +1178,10 @@ interface MemCopy< S, T >
 		@Override
 		public void copyForward( final ShortBuffer src, final int srcPos, final short[] dest, final int destPos, final int length )
 		{
-			src.position( srcPos );
-			src.get( dest, destPos, length );
+			// NB: duplicate(), because position is shared state (see "Buffer position" in the class javadoc)
+			final ShortBuffer s = src.duplicate();
+			s.position( srcPos );
+			s.get( dest, destPos, length );
 		}
 
 		@Override
@@ -1234,8 +1260,10 @@ interface MemCopy< S, T >
 		@Override
 		public void copyForward( final short[] src, final int srcPos, final ShortBuffer dest, final int destPos, final int length )
 		{
-			dest.position( destPos );
-			dest.put( src, srcPos, length );
+			// NB: duplicate(), because position is shared state (see "Buffer position" in the class javadoc)
+			final ShortBuffer d = dest.duplicate();
+			d.position( destPos );
+			d.put( src, srcPos, length );
 		}
 
 		@Override
@@ -1316,10 +1344,13 @@ interface MemCopy< S, T >
 		@Override
 		public void copyForward( final ShortBuffer src, final int srcPos, final ShortBuffer dest, final int destPos, final int length )
 		{
-			src.limit( srcPos + length );
-			src.position( srcPos );
-			dest.position( destPos );
-			dest.put( src );
+			// NB: duplicate(), because position and limit are shared state (see "Buffer position" in the class javadoc)
+			final ShortBuffer s = src.duplicate();
+			s.limit( srcPos + length );
+			s.position( srcPos );
+			final ShortBuffer d = dest.duplicate();
+			d.position( destPos );
+			d.put( s );
 		}
 
 		@Override
@@ -1481,8 +1512,10 @@ interface MemCopy< S, T >
 		@Override
 		public void copyForward( final IntBuffer src, final int srcPos, final int[] dest, final int destPos, final int length )
 		{
-			src.position( srcPos );
-			src.get( dest, destPos, length );
+			// NB: duplicate(), because position is shared state (see "Buffer position" in the class javadoc)
+			final IntBuffer s = src.duplicate();
+			s.position( srcPos );
+			s.get( dest, destPos, length );
 		}
 
 		@Override
@@ -1561,8 +1594,10 @@ interface MemCopy< S, T >
 		@Override
 		public void copyForward( final int[] src, final int srcPos, final IntBuffer dest, final int destPos, final int length )
 		{
-			dest.position( destPos );
-			dest.put( src, srcPos, length );
+			// NB: duplicate(), because position is shared state (see "Buffer position" in the class javadoc)
+			final IntBuffer d = dest.duplicate();
+			d.position( destPos );
+			d.put( src, srcPos, length );
 		}
 
 		@Override
@@ -1643,10 +1678,13 @@ interface MemCopy< S, T >
 		@Override
 		public void copyForward( final IntBuffer src, final int srcPos, final IntBuffer dest, final int destPos, final int length )
 		{
-			src.limit( srcPos + length );
-			src.position( srcPos );
-			dest.position( destPos );
-			dest.put( src );
+			// NB: duplicate(), because position and limit are shared state (see "Buffer position" in the class javadoc)
+			final IntBuffer s = src.duplicate();
+			s.limit( srcPos + length );
+			s.position( srcPos );
+			final IntBuffer d = dest.duplicate();
+			d.position( destPos );
+			d.put( s );
 		}
 
 		@Override
@@ -1808,8 +1846,10 @@ interface MemCopy< S, T >
 		@Override
 		public void copyForward( final LongBuffer src, final int srcPos, final long[] dest, final int destPos, final int length )
 		{
-			src.position( srcPos );
-			src.get( dest, destPos, length );
+			// NB: duplicate(), because position is shared state (see "Buffer position" in the class javadoc)
+			final LongBuffer s = src.duplicate();
+			s.position( srcPos );
+			s.get( dest, destPos, length );
 		}
 
 		@Override
@@ -1888,8 +1928,10 @@ interface MemCopy< S, T >
 		@Override
 		public void copyForward( final long[] src, final int srcPos, final LongBuffer dest, final int destPos, final int length )
 		{
-			dest.position( destPos );
-			dest.put( src, srcPos, length );
+			// NB: duplicate(), because position is shared state (see "Buffer position" in the class javadoc)
+			final LongBuffer d = dest.duplicate();
+			d.position( destPos );
+			d.put( src, srcPos, length );
 		}
 
 		@Override
@@ -1970,10 +2012,13 @@ interface MemCopy< S, T >
 		@Override
 		public void copyForward( final LongBuffer src, final int srcPos, final LongBuffer dest, final int destPos, final int length )
 		{
-			src.limit( srcPos + length );
-			src.position( srcPos );
-			dest.position( destPos );
-			dest.put( src );
+			// NB: duplicate(), because position and limit are shared state (see "Buffer position" in the class javadoc)
+			final LongBuffer s = src.duplicate();
+			s.limit( srcPos + length );
+			s.position( srcPos );
+			final LongBuffer d = dest.duplicate();
+			d.position( destPos );
+			d.put( s );
 		}
 
 		@Override
@@ -2135,8 +2180,10 @@ interface MemCopy< S, T >
 		@Override
 		public void copyForward( final FloatBuffer src, final int srcPos, final float[] dest, final int destPos, final int length )
 		{
-			src.position( srcPos );
-			src.get( dest, destPos, length );
+			// NB: duplicate(), because position is shared state (see "Buffer position" in the class javadoc)
+			final FloatBuffer s = src.duplicate();
+			s.position( srcPos );
+			s.get( dest, destPos, length );
 		}
 
 		@Override
@@ -2215,8 +2262,10 @@ interface MemCopy< S, T >
 		@Override
 		public void copyForward( final float[] src, final int srcPos, final FloatBuffer dest, final int destPos, final int length )
 		{
-			dest.position( destPos );
-			dest.put( src, srcPos, length );
+			// NB: duplicate(), because position is shared state (see "Buffer position" in the class javadoc)
+			final FloatBuffer d = dest.duplicate();
+			d.position( destPos );
+			d.put( src, srcPos, length );
 		}
 
 		@Override
@@ -2297,10 +2346,13 @@ interface MemCopy< S, T >
 		@Override
 		public void copyForward( final FloatBuffer src, final int srcPos, final FloatBuffer dest, final int destPos, final int length )
 		{
-			src.limit( srcPos + length );
-			src.position( srcPos );
-			dest.position( destPos );
-			dest.put( src );
+			// NB: duplicate(), because position and limit are shared state (see "Buffer position" in the class javadoc)
+			final FloatBuffer s = src.duplicate();
+			s.limit( srcPos + length );
+			s.position( srcPos );
+			final FloatBuffer d = dest.duplicate();
+			d.position( destPos );
+			d.put( s );
 		}
 
 		@Override
@@ -2462,8 +2514,10 @@ interface MemCopy< S, T >
 		@Override
 		public void copyForward( final DoubleBuffer src, final int srcPos, final double[] dest, final int destPos, final int length )
 		{
-			src.position( srcPos );
-			src.get( dest, destPos, length );
+			// NB: duplicate(), because position is shared state (see "Buffer position" in the class javadoc)
+			final DoubleBuffer s = src.duplicate();
+			s.position( srcPos );
+			s.get( dest, destPos, length );
 		}
 
 		@Override
@@ -2542,8 +2596,10 @@ interface MemCopy< S, T >
 		@Override
 		public void copyForward( final double[] src, final int srcPos, final DoubleBuffer dest, final int destPos, final int length )
 		{
-			dest.position( destPos );
-			dest.put( src, srcPos, length );
+			// NB: duplicate(), because position is shared state (see "Buffer position" in the class javadoc)
+			final DoubleBuffer d = dest.duplicate();
+			d.position( destPos );
+			d.put( src, srcPos, length );
 		}
 
 		@Override
@@ -2624,10 +2680,13 @@ interface MemCopy< S, T >
 		@Override
 		public void copyForward( final DoubleBuffer src, final int srcPos, final DoubleBuffer dest, final int destPos, final int length )
 		{
-			src.limit( srcPos + length );
-			src.position( srcPos );
-			dest.position( destPos );
-			dest.put( src );
+			// NB: duplicate(), because position and limit are shared state (see "Buffer position" in the class javadoc)
+			final DoubleBuffer s = src.duplicate();
+			s.limit( srcPos + length );
+			s.position( srcPos );
+			final DoubleBuffer d = dest.duplicate();
+			d.position( destPos );
+			d.put( s );
 		}
 
 		@Override
