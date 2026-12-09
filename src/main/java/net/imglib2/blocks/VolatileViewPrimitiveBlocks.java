@@ -75,15 +75,17 @@ class VolatileViewPrimitiveBlocks< T extends Volatile< ? > & NativeType< T >, R 
 		final MemCopy memCopy = MemCopy.forPrimitiveType( primitiveType, props.getRoot().getAccessType() instanceof BufferAccess, false );
 		// The oob value is always extracted into a primitive array, never a
 		// Buffer, so filling it needs a MemCopy with a primitive array source.
-		final MemCopy fillCopy = MemCopy.forPrimitiveType( primitiveType, false, false );
+		final MemCopy memCopyArray = MemCopy.forPrimitiveType( primitiveType, false, false );
 		final MemCopy memCopyValid = MemCopy.forPrimitiveType( PrimitiveType.BYTE );
 		final Extension extension = props.getExtension() != null ? props.getExtension() : Extension.border();
 		final Object oob = extractOobValue( props.getRootType(), extension );
 		final Ranges findRanges = Ranges.forExtension( extension );
-		copier = VolatileRangeCopier.create( props.getRoot(), findRanges, memCopy, fillCopy, oob );
+		copier = VolatileRangeCopier.create( props.getRoot(), findRanges, memCopy, memCopyArray, oob );
 		tempArrayConvert = TempArray.forPrimitiveType( primitiveType );
 		tempArrayPermute = TempArray.forPrimitiveType( primitiveType );
-		permuteInvert = new PermuteInvert( memCopy, props.getPermuteInvertTransform() );
+		// PermuteInvert copies between primitive arrays (from the src block
+		// into a TempArray), never into a Buffer. So use memCopyArray instead of memCopy
+		permuteInvert = new PermuteInvert( memCopyArray, props.getPermuteInvertTransform() );
 		permuteInvertValid = new PermuteInvert( memCopyValid, props.getPermuteInvertTransform() );
 		convert = props.hasConverterSupplier()
 				? Convert.create( props.getRootType(), props.getViewType(), props.getConverterSupplier() )

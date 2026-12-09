@@ -71,14 +71,16 @@ class ViewPrimitiveBlocks< T extends NativeType< T >, R extends NativeType< R > 
 		final MemCopy memCopy = MemCopy.forPrimitiveType( primitiveType, props.getRoot().getAccessType() instanceof BufferAccess, false );
 		// The oob value is always extracted into a primitive array, never a
 		// Buffer, so filling it needs a MemCopy with a primitive array source.
-		final MemCopy fillCopy = MemCopy.forPrimitiveType( primitiveType, false, false );
+		final MemCopy memCopyArray = MemCopy.forPrimitiveType( primitiveType, false, false );
 		final Extension extension = props.getExtension() != null ? props.getExtension() : Extension.border();
 		final Object oob = extractOobValue( props.getRootType(), extension );
 		final Ranges findRanges = Ranges.forExtension( extension );
-		copier = RangeCopier.create( props.getRoot(), findRanges, memCopy, fillCopy, oob );
+		copier = RangeCopier.create( props.getRoot(), findRanges, memCopy, memCopyArray, oob );
 		tempArrayConvert = TempArray.forPrimitiveType( primitiveType );
 		tempArrayPermute = TempArray.forPrimitiveType( primitiveType );
-		permuteInvert = new PermuteInvert( memCopy, props.getPermuteInvertTransform() );
+		// PermuteInvert copies between primitive arrays (from the src block
+		// into a TempArray), never into a Buffer. So use memCopyArray instead of memCopy
+		permuteInvert = new PermuteInvert( memCopyArray, props.getPermuteInvertTransform() );
 		convert = props.hasConverterSupplier()
 				? Convert.create( props.getRootType(), props.getViewType(), props.getConverterSupplier() )
 				: null;
