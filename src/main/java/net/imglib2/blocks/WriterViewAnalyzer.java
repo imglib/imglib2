@@ -36,26 +36,15 @@ package net.imglib2.blocks;
 import java.util.ArrayList;
 import java.util.List;
 import net.imglib2.RandomAccessible;
-import net.imglib2.blocks.ViewNode.ConverterViewNode;
-import net.imglib2.blocks.ViewNode.DefaultViewNode;
-import net.imglib2.blocks.ViewNode.ExtensionViewNode;
 import net.imglib2.blocks.ViewNode.MixedTransformViewNode;
-import net.imglib2.converter.read.ConvertedRandomAccessible;
-import net.imglib2.converter.read.ConvertedRandomAccessibleInterval;
-import net.imglib2.img.ImgView;
 import net.imglib2.img.NativeImg;
-import net.imglib2.img.WrappedImg;
 import net.imglib2.img.array.ArrayImg;
 import net.imglib2.img.cell.AbstractCellImg;
 import net.imglib2.img.planar.PlanarImg;
-import net.imglib2.view.fluent.RandomAccessibleView;
 import net.imglib2.transform.integer.MixedTransform;
 import net.imglib2.type.NativeType;
 import net.imglib2.type.Type;
 import net.imglib2.util.Cast;
-import net.imglib2.view.ExtendedRandomAccessibleInterval;
-import net.imglib2.view.IntervalView;
-import net.imglib2.view.MixedTransformView;
 
 /**
  * Analyzes a View for {@link PrimitiveBlockWriter}. This is a reduced version
@@ -108,84 +97,15 @@ class WriterViewAnalyzer
 
 	/**
 	 * Deconstruct the View sequence of the target {@link #ra RandomAccessible}
-	 * into a list of {@link #nodes ViewNodes}.
+	 * into a list of {@link #nodes ViewNodes}. See {@link
+	 * ViewNode#analyze(RandomAccessible, List, StringBuilder)}.
 	 *
 	 * @return {@code false}, if during the analysis a View type is encountered that can not be handled.
 	 *         {@code true}, if everything went ok.
 	 */
 	private boolean analyze()
 	{
-		RandomAccessible< ? > source = ra;
-		while ( source != null )
-		{
-			// NATIVE_IMG,
-			if ( source instanceof NativeImg )
-			{
-				final NativeImg< ?, ? > view = ( NativeImg< ?, ? > ) source;
-				nodes.add( new DefaultViewNode( ViewNode.ViewType.NATIVE_IMG, view ) );
-				source = null;
-			}
-			// IDENTITY,
-			else if ( source instanceof WrappedImg )
-			{
-				final WrappedImg< ? > view = ( WrappedImg< ? > ) source;
-				nodes.add( new DefaultViewNode( ViewNode.ViewType.IDENTITY, source ) );
-				source = view.getImg();
-			}
-			else if ( source instanceof ImgView )
-			{
-				final ImgView< ? > view = ( ImgView< ? > ) source;
-				nodes.add( new DefaultViewNode( ViewNode.ViewType.IDENTITY, view ) );
-				source = view.getSource();
-			}
-			else if ( source instanceof RandomAccessibleView )
-			{
-				final RandomAccessibleView< ?, ? > view = ( RandomAccessibleView< ?, ? > ) source;
-				nodes.add( new DefaultViewNode( ViewNode.ViewType.IDENTITY, view ) );
-				source = view.delegate();
-			}
-			// INTERVAL,
-			else if ( source instanceof IntervalView )
-			{
-				final IntervalView< ? > view = ( IntervalView< ? > ) source;
-				nodes.add( new DefaultViewNode( ViewNode.ViewType.INTERVAL, view ) );
-				source = view.getSource();
-			}
-			// CONVERTER,
-			else if ( source instanceof ConvertedRandomAccessible )
-			{
-				final ConvertedRandomAccessible< ?, ? > view = ( ConvertedRandomAccessible< ?, ? > ) source;
-				nodes.add( new ConverterViewNode<>( view ) );
-				source = view.getSource();
-			}
-			else if ( source instanceof ConvertedRandomAccessibleInterval )
-			{
-				final ConvertedRandomAccessibleInterval< ?, ? > view = ( ConvertedRandomAccessibleInterval< ?, ? > ) source;
-				nodes.add( new ConverterViewNode<>( view ) );
-				source = view.getSource();
-			}
-			// MIXED_TRANSFORM,
-			else if ( source instanceof MixedTransformView )
-			{
-				final MixedTransformView< ? > view = ( MixedTransformView< ? > ) source;
-				nodes.add( new MixedTransformViewNode( view ) );
-				source = view.getSource();
-			}
-			// EXTENSION
-			else if ( source instanceof ExtendedRandomAccessibleInterval )
-			{
-				ExtendedRandomAccessibleInterval< ?, ? > view = ( ExtendedRandomAccessibleInterval< ?, ? > ) source;
-				nodes.add( new ExtensionViewNode( view ) );
-				source = view.getSource();
-			}
-			// fallback
-			else
-			{
-				errorDescription.append( "Cannot analyze view " + source + " of class " + source.getClass().getSimpleName() );
-				return false;
-			}
-		}
-		return true;
+		return ViewNode.analyze( ra, nodes, errorDescription );
 	}
 
 	/**
