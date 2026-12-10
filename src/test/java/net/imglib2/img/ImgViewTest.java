@@ -90,6 +90,7 @@ public class ImgViewTest
 	/**
 	 * Tests {@link ImgView#wrap(RandomAccessibleInterval, ImgFactory)} with {@link Img} argument.
 	 */
+	@Test
 	public void testAvoidUnnecessaryWrapping()
 	{
 		final ArrayImg< UnsignedByteType, ByteArray > img = ArrayImgs.unsignedBytes( 5, 7, 11 );
