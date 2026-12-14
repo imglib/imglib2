@@ -182,6 +182,7 @@ public class PlanarRandomAccess< T extends NativeType< T > > extends AbstractLoc
 		position[ 0 ] += d0;
 		position[ 1 ] += d1;
 
+		boolean moved = false;
 		for ( int d = 2; d < n; ++d )
 		{
 			final int dist = localizable.getIntPosition( d );
@@ -189,18 +190,11 @@ public class PlanarRandomAccess< T extends NativeType< T > > extends AbstractLoc
 			{
 				sliceIndex += dist * sliceSteps[ d ];
 				position[ d ] += dist;
-
-				for ( ++d; d < n; ++d )
-				{
-					if ( dist != 0 )
-					{
-						sliceIndex += dist * sliceSteps[ d ];
-						position[ d ] += dist;
-					}
-				}
-				type.updateContainer( this );
+				moved = true;
 			}
 		}
+		if ( moved )
+			type.updateContainer( this );
 	}
 
 	@Override
@@ -210,6 +204,7 @@ public class PlanarRandomAccess< T extends NativeType< T > > extends AbstractLoc
 		position[ 0 ] += distance[ 0 ];
 		position[ 1 ] += distance[ 1 ];
 
+		boolean moved = false;
 		for ( int d = 2; d < n; ++d )
 		{
 			final int dist = distance[ d ];
@@ -217,18 +212,11 @@ public class PlanarRandomAccess< T extends NativeType< T > > extends AbstractLoc
 			{
 				sliceIndex += dist * sliceSteps[ d ];
 				position[ d ] += dist;
-
-				for ( ++d; d < n; ++d )
-				{
-					if ( dist != 0 )
-					{
-						sliceIndex += dist * sliceSteps[ d ];
-						position[ d ] += dist;
-					}
-				}
-				type.updateContainer( this );
+				moved = true;
 			}
 		}
+		if ( moved )
+			type.updateContainer( this );
 	}
 
 	@Override
@@ -238,6 +226,7 @@ public class PlanarRandomAccess< T extends NativeType< T > > extends AbstractLoc
 		position[ 0 ] += ( int ) distance[ 0 ];
 		position[ 1 ] += ( int ) distance[ 1 ];
 
+		boolean moved = false;
 		for ( int d = 2; d < n; ++d )
 		{
 			final int dist = ( int ) distance[ d ];
@@ -245,18 +234,11 @@ public class PlanarRandomAccess< T extends NativeType< T > > extends AbstractLoc
 			{
 				sliceIndex += dist * sliceSteps[ d ];
 				position[ d ] += dist;
-
-				for ( ++d; d < n; ++d )
-				{
-					if ( dist != 0 )
-					{
-						sliceIndex += dist * sliceSteps[ d ];
-						position[ d ] += dist;
-					}
-				}
-				type.updateContainer( this );
+				moved = true;
 			}
 		}
+		if ( moved )
+			type.updateContainer( this );
 	}
 
 	@Override
